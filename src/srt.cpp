@@ -2,6 +2,7 @@
 #include <cctype>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 static std::string trim(const std::string& s) {
     size_t a = 0, b = s.size();
@@ -58,4 +59,60 @@ std::string format_time(long long ms) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "%02lld:%02lld:%02lld,%03lld", hour, min, sec, milli);
     return std::string(buf);
+}
+
+std::vector<Cue> parse_srt(const std::string& data, std::vector<std::string>& errors) {
+    std::vector<Cue> cues;
+    std::vector<std::string> lines;
+    std::string cur;
+    for (char ch : data) {
+        if (ch == '\n') {
+            lines.push_back(cur);
+            cur.clear();
+        } else {
+            cur.push_back(ch);
+        }
+    }
+    if (!cur.empty()) lines.push_back(cur);
+    size_t i = 0;
+    int block = 0;
+    while (i < lines.size()) {
+        while (i < lines.size() && trim(lines[i]).empty()) ++i;
+        if (i >= lines.size()) break;
+        ++block;
+        Cue cue;
+        cue.index = block;
+        std::string first = trim(lines[i]);
+        bool numeric = !first.empty();
+        for (char ch : first) {
+            if (!std::isdigit((unsigned char)ch)) numeric = false;
+        }
+        if (numeric) {
+            cue.index = std::stoi(first);
+            ++i;
+        }
+        if (i >= lines.size() || lines[i].find("-->") == std::string::npos) {
+            errors.push_back("cue " + std::to_string(block) + ": missing timing line");
+            while (i < lines.size() && !trim(lines[i]).empty()) ++i;
+            continue;
+        }
+        std::string timing = lines[i++];
+        size_t arrow = timing.find("-->");
+        bool ok1 = false, ok2 = false;
+        cue.start_ms = parse_time(timing.substr(0, arrow), ok1);
+        cue.end_ms = parse_time(timing.substr(arrow + 3), ok2);
+        if (!ok1 || !ok2) {
+            errors.push_back("cue " + std::to_string(block) + ": malformed timecode");
+            while (i < lines.size() && !trim(lines[i]).empty()) ++i;
+            continue;
+        }
+        std::string text;
+        while (i < lines.size() && !trim(lines[i]).empty()) {
+            if (!text.empty()) text += "\n";
+            text += lines[i++];
+        }
+        cue.text = text;
+        cues.push_back(cue);
+    }
+    return cues;
 }
