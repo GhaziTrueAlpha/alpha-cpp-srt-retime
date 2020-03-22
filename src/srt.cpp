@@ -116,3 +116,13 @@ std::vector<Cue> parse_srt(const std::string& data, std::vector<std::string>& er
     }
     return cues;
 }
+
+std::string format_srt(const std::vector<Cue>& cues) {
+    std::string out;
+    for (const Cue& c : cues) {
+        out += std::to_string(c.index) + "\n";
+        out += format_time(c.start_ms) + " --> " + format_time(c.end_ms) + "\n";
+        out += c.text + "\n\n";
+    }
+    return out;
+}
