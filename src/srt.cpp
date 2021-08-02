@@ -1,5 +1,6 @@
 #include "srt.hpp"
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -123,6 +124,24 @@ std::string format_srt(const std::vector<Cue>& cues) {
         out += std::to_string(c.index) + "\n";
         out += format_time(c.start_ms) + " --> " + format_time(c.end_ms) + "\n";
         out += c.text + "\n\n";
+    }
+    return out;
+}
+
+std::vector<Cue> retime(const std::vector<Cue>& in, const RetimeOpts& o, int& fixed) {
+    fixed = 0;
+    std::vector<Cue> out = in;
+    if (out.empty()) return out;
+    const long long anchor = out.front().start_ms;
+    const double scale = (o.scale > 0.0) ? o.scale : 1.0;
+    for (Cue& c : out) {
+        auto xf = [&](long long t) {
+            double moved = (double)anchor + (double)(t - anchor) * scale + (double)o.offset_ms;
+            long long r = (long long)std::llround(moved);
+            return r < 0 ? 0LL : r;
+        };
+        c.start_ms = xf(c.start_ms);
+        c.end_ms = xf(c.end_ms);
     }
     return out;
 }
