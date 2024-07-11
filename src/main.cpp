@@ -4,7 +4,7 @@
 #include <sstream>
 
 static void usage() {
-    std::cerr << "usage: srt-retime <input.srt> [-o output.srt] [--offset MS] [--scale F]\n";
+    std::cerr << "usage: srt-retime <input.srt> [-o output.srt] [--offset MS] [--scale F] [--min-dur MS]\n";
 }
 
 int main(int argc, char** argv) {
@@ -22,6 +22,9 @@ int main(int argc, char** argv) {
         } else if (a == "--scale") {
             if (i + 1 >= argc) { usage(); return 2; }
             opts.scale = std::stod(argv[++i]);
+        } else if (a == "--min-dur") {
+            if (i + 1 >= argc) { usage(); return 2; }
+            opts.min_dur_ms = std::stoll(argv[++i]);
         } else if (a == "-h" || a == "--help") {
             usage();
             return 0;
@@ -51,6 +54,6 @@ int main(int argc, char** argv) {
         if (!fout) { std::cerr << "cannot write " << out_path << "\n"; return 1; }
         fout << rendered;
     }
-    std::cerr << "cues: " << out.size() << " | shifted: " << opts.offset_ms << "ms | scaled: x" << opts.scale << "\n";
+    std::cerr << "cues: " << out.size() << " | shifted: " << opts.offset_ms << "ms | scaled: x" << opts.scale << " | adjusted: " << fixed << "\n";
     return errors.empty() ? 0 : 3;
 }

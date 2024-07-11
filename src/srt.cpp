@@ -1,4 +1,5 @@
 #include "srt.hpp"
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -142,6 +143,13 @@ std::vector<Cue> retime(const std::vector<Cue>& in, const RetimeOpts& o, int& fi
         };
         c.start_ms = xf(c.start_ms);
         c.end_ms = xf(c.end_ms);
+    }
+    const long long min_dur = std::max(1LL, o.min_dur_ms);
+    for (Cue& c : out) {
+        if (c.end_ms - c.start_ms < min_dur) {
+            c.end_ms = c.start_ms + min_dur;
+            ++fixed;
+        }
     }
     return out;
 }
