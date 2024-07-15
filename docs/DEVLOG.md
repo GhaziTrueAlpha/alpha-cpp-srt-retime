@@ -6,3 +6,6 @@
 ## v0.6.0 — 2021-08-17
 - prepare enforce minimum cue duration after retiming with --min-dur flag implementation notes in DEVLOG
 
+## v0.8.0 — 2024-07-15
+- outline resolve overlapping cues toward the next cue with configurable gap implementation notes in DEVLOG
+
