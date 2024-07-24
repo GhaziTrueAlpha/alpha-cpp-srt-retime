@@ -9,3 +9,6 @@
 ## v0.8.0 — 2024-07-15
 - outline resolve overlapping cues toward the next cue with configurable gap implementation notes in DEVLOG
 
+## v0.9.0 — 2024-07-24
+- capture resolve overlapping cues toward the next cue with configurable gap implementation notes in DEVLOG
+
