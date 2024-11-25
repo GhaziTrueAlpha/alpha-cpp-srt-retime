@@ -4,7 +4,7 @@
 #include <sstream>
 
 static void usage() {
-    std::cerr << "usage: srt-retime <input.srt> [-o output.srt] [--offset MS] [--scale F] [--min-dur MS]\n";
+    std::cerr << "usage: srt-retime <input.srt> [-o output.srt] [--offset MS] [--scale F] [--min-dur MS] [--gap MS]\n";
 }
 
 int main(int argc, char** argv) {
@@ -25,6 +25,9 @@ int main(int argc, char** argv) {
         } else if (a == "--min-dur") {
             if (i + 1 >= argc) { usage(); return 2; }
             opts.min_dur_ms = std::stoll(argv[++i]);
+        } else if (a == "--gap") {
+            if (i + 1 >= argc) { usage(); return 2; }
+            opts.gap_ms = std::stoll(argv[++i]);
         } else if (a == "-h" || a == "--help") {
             usage();
             return 0;

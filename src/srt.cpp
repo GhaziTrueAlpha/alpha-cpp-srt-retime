@@ -151,5 +151,19 @@ std::vector<Cue> retime(const std::vector<Cue>& in, const RetimeOpts& o, int& fi
             ++fixed;
         }
     }
+    const long long gap = std::max(0LL, o.gap_ms);
+    for (size_t i = 0; i + 1 < out.size(); ++i) {
+        Cue& a = out[i];
+        Cue& b = out[i + 1];
+        if (a.end_ms <= b.start_ms - gap) continue;
+        long long limit = b.start_ms - gap;
+        if (limit > a.start_ms) {
+            a.end_ms = limit;
+        } else {
+            b.start_ms = a.start_ms + 1;
+            if (b.end_ms <= b.start_ms) b.end_ms = b.start_ms + 1;
+        }
+        ++fixed;
+    }
     return out;
 }
