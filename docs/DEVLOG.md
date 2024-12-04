@@ -12,3 +12,6 @@
 ## v0.9.0 — 2024-07-24
 - capture resolve overlapping cues toward the next cue with configurable gap implementation notes in DEVLOG
 
+## v0.11.0 — 2024-12-04
+- document add --check mode reporting timing warnings without writing cues implementation notes in DEVLOG
+
