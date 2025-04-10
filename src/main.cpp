@@ -4,13 +4,14 @@
 #include <sstream>
 
 static void usage() {
-    std::cerr << "usage: srt-retime <input.srt> [-o output.srt] [--offset MS] [--scale F] [--min-dur MS] [--gap MS]\n";
+    std::cerr << "usage: srt-retime <input.srt> [-o output.srt] [--offset MS] [--scale F] [--min-dur MS] [--gap MS] [--check]\n";
 }
 
 int main(int argc, char** argv) {
     if (argc < 2) { usage(); return 2; }
     std::string in_path, out_path;
     RetimeOpts opts;
+    bool check_only = false;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "-o" || a == "--output") {
@@ -28,6 +29,8 @@ int main(int argc, char** argv) {
         } else if (a == "--gap") {
             if (i + 1 >= argc) { usage(); return 2; }
             opts.gap_ms = std::stoll(argv[++i]);
+        } else if (a == "--check") {
+            check_only = true;
         } else if (a == "-h" || a == "--help") {
             usage();
             return 0;
@@ -47,6 +50,12 @@ int main(int argc, char** argv) {
     std::vector<Cue> cues = parse_srt(ss.str(), errors);
     for (const std::string& e : errors) std::cerr << "error: " << e << "\n";
     if (cues.empty()) { std::cerr << "no cues parsed\n"; return 1; }
+    if (check_only) {
+        std::vector<std::string> warns = validate(cues);
+        for (const std::string& w : warns) std::cout << "warn: " << w << "\n";
+        std::cout << cues.size() << " cues, " << warns.size() << " warning(s)\n";
+        return (errors.empty() && warns.empty()) ? 0 : 3;
+    }
     int fixed = 0;
     std::vector<Cue> out = retime(cues, opts, fixed);
     std::string rendered = format_srt(out);

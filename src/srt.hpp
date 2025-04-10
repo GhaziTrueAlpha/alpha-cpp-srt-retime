@@ -21,3 +21,4 @@ std::string format_time(long long ms);
 std::vector<Cue> parse_srt(const std::string& data, std::vector<std::string>& errors);
 std::string format_srt(const std::vector<Cue>& cues);
 std::vector<Cue> retime(const std::vector<Cue>& in, const RetimeOpts& o, int& fixed);
+std::vector<std::string> validate(const std::vector<Cue>& cues);

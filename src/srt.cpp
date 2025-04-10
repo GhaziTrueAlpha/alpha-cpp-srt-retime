@@ -167,3 +167,18 @@ std::vector<Cue> retime(const std::vector<Cue>& in, const RetimeOpts& o, int& fi
     }
     return out;
 }
+
+std::vector<std::string> validate(const std::vector<Cue>& cues) {
+    std::vector<std::string> warns;
+    for (size_t i = 0; i < cues.size(); ++i) {
+        const Cue& c = cues[i];
+        if (c.start_ms < 0 || c.end_ms < 0) warns.push_back("cue " + std::to_string(c.index) + ": negative timestamp");
+        if (c.end_ms <= c.start_ms) warns.push_back("cue " + std::to_string(c.index) + ": non-positive duration");
+        if (i > 0) {
+            const Cue& p = cues[i - 1];
+            if (c.start_ms < p.start_ms) warns.push_back("cue " + std::to_string(c.index) + ": starts before previous cue");
+            if (c.start_ms < p.end_ms) warns.push_back("cue " + std::to_string(c.index) + ": overlaps previous cue by " + std::to_string(p.end_ms - c.start_ms) + " ms");
+        }
+    }
+    return warns;
+}
