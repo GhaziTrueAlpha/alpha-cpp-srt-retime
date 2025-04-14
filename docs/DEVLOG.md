@@ -15,3 +15,6 @@
 ## v0.11.0 — 2024-12-04
 - document add --check mode reporting timing warnings without writing cues implementation notes in DEVLOG
 
+## v0.13.0 — 2025-04-14
+- expand add sample subtitle fixture exercising overlap and short cues implementation notes in DEVLOG
+
