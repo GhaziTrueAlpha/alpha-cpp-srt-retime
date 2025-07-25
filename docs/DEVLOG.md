@@ -18,3 +18,6 @@
 ## v0.13.0 — 2025-04-14
 - expand add sample subtitle fixture exercising overlap and short cues implementation notes in DEVLOG
 
+## v0.15.0 — 2025-07-25
+- outline harden subtitle parser for BOM, CRLF and position coordinate suffixes implementation notes in DEVLOG
+
