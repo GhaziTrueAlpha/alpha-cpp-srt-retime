@@ -65,9 +65,13 @@ std::string format_time(long long ms) {
 
 std::vector<Cue> parse_srt(const std::string& data, std::vector<std::string>& errors) {
     std::vector<Cue> cues;
+    std::string text = data;
+    if (text.size() >= 3 && (unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF)
+        text.erase(0, 3);
     std::vector<std::string> lines;
     std::string cur;
-    for (char ch : data) {
+    for (char ch : text) {
+        if (ch == '\r') continue;
         if (ch == '\n') {
             lines.push_back(cur);
             cur.clear();
@@ -84,6 +88,7 @@ std::vector<Cue> parse_srt(const std::string& data, std::vector<std::string>& er
         ++block;
         Cue cue;
         cue.index = block;
+        const size_t start_line = i + 1;
         std::string first = trim(lines[i]);
         bool numeric = !first.empty();
         for (char ch : first) {
@@ -94,26 +99,30 @@ std::vector<Cue> parse_srt(const std::string& data, std::vector<std::string>& er
             ++i;
         }
         if (i >= lines.size() || lines[i].find("-->") == std::string::npos) {
-            errors.push_back("cue " + std::to_string(block) + ": missing timing line");
+            errors.push_back("line " + std::to_string(start_line) + ": missing timing line for cue " + std::to_string(block));
             while (i < lines.size() && !trim(lines[i]).empty()) ++i;
             continue;
         }
-        std::string timing = lines[i++];
+        std::string timing = trim(lines[i++]);
         size_t arrow = timing.find("-->");
+        std::string left = timing.substr(0, arrow);
+        std::string right = timing.substr(arrow + 3);
+        size_t ws = right.find_first_of(" \t");
+        if (ws != std::string::npos) right = right.substr(0, ws);
         bool ok1 = false, ok2 = false;
-        cue.start_ms = parse_time(timing.substr(0, arrow), ok1);
-        cue.end_ms = parse_time(timing.substr(arrow + 3), ok2);
+        cue.start_ms = parse_time(left, ok1);
+        cue.end_ms = parse_time(right, ok2);
         if (!ok1 || !ok2) {
-            errors.push_back("cue " + std::to_string(block) + ": malformed timecode");
+            errors.push_back("line " + std::to_string(start_line + 1) + ": malformed timecode in cue " + std::to_string(block));
             while (i < lines.size() && !trim(lines[i]).empty()) ++i;
             continue;
         }
-        std::string text;
+        std::string body;
         while (i < lines.size() && !trim(lines[i]).empty()) {
-            if (!text.empty()) text += "\n";
-            text += lines[i++];
+            if (!body.empty()) body += "\n";
+            body += lines[i++];
         }
-        cue.text = text;
+        cue.text = body;
         cues.push_back(cue);
     }
     return cues;
