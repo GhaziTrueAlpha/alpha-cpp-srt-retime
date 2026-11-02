@@ -24,3 +24,6 @@
 ## v0.17.0 — 2026-10-05
 - prepare add unit tests for timecode parsing, offset clamping and drift scaling implementation notes in DEVLOG
 
+## v0.19.0 — 2026-11-02
+- prepare harden CLI numeric parsing and reject non-positive scale values implementation notes in DEVLOG
+
