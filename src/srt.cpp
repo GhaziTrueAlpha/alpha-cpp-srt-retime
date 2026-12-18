@@ -143,7 +143,7 @@ std::vector<Cue> retime(const std::vector<Cue>& in, const RetimeOpts& o, int& fi
     std::vector<Cue> out = in;
     if (out.empty()) return out;
     const long long anchor = out.front().start_ms;
-    const double scale = (o.scale > 0.0) ? o.scale : 1.0;
+    const double scale = (o.scale > 0.0 && std::isfinite(o.scale)) ? o.scale : 1.0;
     for (Cue& c : out) {
         auto xf = [&](long long t) {
             double moved = (double)anchor + (double)(t - anchor) * scale + (double)o.offset_ms;

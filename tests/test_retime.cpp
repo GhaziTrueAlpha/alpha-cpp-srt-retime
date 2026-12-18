@@ -12,8 +12,7 @@ int main() {
     const std::string doc = "\xEF\xBB\xBF" "1\r\n00:00:01,000 --> 00:00:02,000\r\nHi\r\n\r\n2\r\n00:00:02,050 --> 00:00:03,000 X1:10 X2:20\r\nThere\r\n";
     std::vector<std::string> errs;
     auto cues = parse_srt(doc, errs);
-    assert(errs.empty());
-    assert(cues.size() == 2);
+    assert(errs.empty() && cues.size() == 2);
     assert(cues[0].text == "Hi" && cues[1].text == "There");
 
     RetimeOpts o;
@@ -34,9 +33,31 @@ int main() {
     assert(scaled[1].start_ms == 3100 && scaled[1].end_ms == 5000);
     assert(fixed_scale == 0);
 
+    std::vector<Cue> tight = {{1, 1000, 2000, "a"}, {2, 1900, 2500, "b"}};
+    RetimeOpts g;
+    g.min_dur_ms = 200;
+    g.gap_ms = 50;
+    int fixed_gap = 0;
+    auto solved = retime(tight, g, fixed_gap);
+    assert(solved[0].end_ms == 1850 && solved[1].start_ms == 1900);
+    assert(fixed_gap == 1);
+
+    std::vector<Cue> clash = {{1, 500, 900, "a"}, {2, 500, 800, "b"}};
+    int fixed_clash = 0;
+    auto pushed = retime(clash, g, fixed_clash);
+    assert(pushed[1].start_ms == 501 && pushed[1].end_ms == 800);
+    assert(fixed_clash == 1);
+
+    std::vector<Cue> shorty = {{1, 1000, 1050, "brief"}};
+    RetimeOpts m;
+    m.min_dur_ms = 400;
+    int fixed_min = 0;
+    auto stretched = retime(shorty, m, fixed_min);
+    assert(stretched[0].end_ms == 1400 && fixed_min == 1);
+
     auto warnings = validate({{1, 1000, 1500, "a"}, {2, 1400, 1400, "b"}});
     assert(warnings.size() >= 2);
 
-    std::cout << "retime checks passed\n";
+    std::cout << "all retime checks passed\n";
     return 0;
 }
